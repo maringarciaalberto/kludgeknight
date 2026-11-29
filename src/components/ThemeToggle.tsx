@@ -1,8 +1,6 @@
 import { useState, useEffect } from 'react';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
-import { defaultPresets } from '@/utils/theme-presets';
-import { applyThemeStylesForToggle } from '@/utils/themeUtils';
 
 // Zod schema for theme validation
 const ThemeSchema = z.enum(['light', 'dark', 'system']);
@@ -28,32 +26,7 @@ function getEffectiveTheme(theme: Theme): 'light' | 'dark' {
 
 function applyTheme(theme: Theme) {
   if (typeof window === 'undefined') return;
-
-  // Add transitioning class to enable smooth animations
-  document.documentElement.classList.add('theme-transitioning');
-
-  const effective = getEffectiveTheme(theme);
-  document.documentElement.setAttribute('data-theme', effective);
-
-  // Also toggle the 'dark' class for Tailwind
-  if (effective === 'dark') {
-    document.documentElement.classList.add('dark');
-  } else {
-    document.documentElement.classList.remove('dark');
-  }
-
-  // Apply theme preset colors if selected
-  const presetKey = localStorage.getItem('themePreset');
-  if (presetKey && defaultPresets[presetKey]) {
-    const preset = defaultPresets[presetKey];
-    const styles = preset.styles[effective];
-    applyThemeStylesForToggle(styles);
-  }
-
-  // Remove transitioning class after animation completes
-  setTimeout(() => {
-    document.documentElement.classList.remove('theme-transitioning');
-  }, 300);
+  document.documentElement.classList.toggle('dark', getEffectiveTheme(theme) === 'dark');
 }
 
 export function ThemeToggle() {

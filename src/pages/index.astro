@@ -69,110 +69,19 @@ const structuredData = {
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
-    <!-- Self-hosted Inter font (fallback for some themes) -->
-    <link rel="stylesheet" href="/fonts/inter/inter.css" />
-
-    <!-- Preconnect to Google Fonts for faster font loading -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-
-    <!-- Theme initialization (prevent FOUC) -->
+    <!-- Apply light or dark before the first paint -->
     <script is:inline>
-      (function() {
-        // Apply light/dark mode
-        const theme = localStorage.getItem('theme') || 'system';
-        const effective = theme === 'system'
-          ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
-          : theme;
-        document.documentElement.setAttribute('data-theme', effective);
-        if (effective === 'dark') {
-          document.documentElement.classList.add('dark');
-        }
-
-        // Apply theme preset colors and styles instantly
-        const themeStylesJson = localStorage.getItem('themeStyles');
-        if (themeStylesJson) {
-          try {
-            const themeStyles = JSON.parse(themeStylesJson);
-            const styles = themeStyles[effective];
-
-            if (styles) {
-              const root = document.documentElement;
-
-              // Preload the theme font for faster loading (display=swap shows fallback while loading)
-              // Skip Inter since it's self-hosted
-              if (styles['font-sans'] && !styles['font-sans'].includes('system-ui')) {
-                const fontName = styles['font-sans'].split(',')[0].trim().replace(/['"]/g, '');
-                const systemFonts = ['Arial', 'Helvetica', 'Times New Roman', 'Courier New', 'Georgia', 'Verdana', 'Inter'];
-                if (!systemFonts.includes(fontName)) {
-                  const preloadLink = document.createElement('link');
-                  preloadLink.rel = 'preload';
-                  preloadLink.as = 'style';
-                  preloadLink.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(fontName)}:wght@400;500;600;700&display=swap`;
-                  document.head.appendChild(preloadLink);
-                }
-              }
-
-              // Apply all theme properties except fonts (fonts load async)
-              Object.entries(styles).forEach(([key, value]) => {
-                if (typeof value === 'string' && !key.startsWith('font-')) {
-                  root.style.setProperty(`--${key}`, value);
-                }
-              });
-
-              // Build shadows from theme properties
-              const shadowColor = styles['shadow-color'];
-              const shadowOpacity = styles['shadow-opacity'];
-              const shadowBlur = styles['shadow-blur'];
-              const shadowSpread = styles['shadow-spread'];
-              const shadowOffsetX = styles['shadow-offset-x'];
-              const shadowOffsetY = styles['shadow-offset-y'];
-
-              if (shadowColor && shadowOpacity && shadowBlur !== undefined && shadowOffsetX && shadowOffsetY) {
-                const spread = shadowSpread || '0px';
-                const opacityNum = parseFloat(shadowOpacity) || 0.1;
-
-                // Build shadow string
-                let shadow;
-                if (shadowColor.includes('/') || shadowColor.includes('rgba')) {
-                  shadow = `${shadowOffsetX} ${shadowOffsetY} ${shadowBlur} ${spread} ${shadowColor}`;
-                } else {
-                  shadow = `${shadowOffsetX} ${shadowOffsetY} ${shadowBlur} ${spread} ${shadowColor.replace(')', ` / ${opacityNum})`)}`;
-                }
-
-                // Apply to all shadow utilities
-                root.style.setProperty('--shadow-xs', shadow);
-                root.style.setProperty('--shadow-sm', shadow);
-                root.style.setProperty('--shadow', shadow);
-                root.style.setProperty('--shadow-md', shadow);
-                root.style.setProperty('--shadow-lg', shadow);
-                root.style.setProperty('--shadow-xl', shadow);
-                root.style.setProperty('--shadow-2xl', shadow);
-              }
-            }
-          } catch {
-            // Silently fail if JSON is invalid
-          }
-        }
+      (function () {
+        let theme = null;
+        try { theme = localStorage.getItem('theme'); } catch { /* storage may be blocked */ }
+        const dark = theme === 'dark' ||
+          (theme !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.classList.toggle('dark', dark);
       })();
-    </script>
-
-    <!-- Google tag (gtag.js) -->
-    <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-YBJQ3DKPZR"></script>
-    <script is:inline>
-      window.dataLayer = window.dataLayer || [];
-      function gtag() {
-        // eslint-disable-next-line prefer-rest-params
-        dataLayer.push(arguments);
-      }
-      gtag('js', new Date());
-      gtag('config', 'G-YBJQ3DKPZR');
     </script>
 
     <!-- JSON-LD Structured Data -->
     <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)} />
-
-    <script src="https://tweakcn.com/live-preview.min.js"></script>
   </head>
   <body>
     <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-0 focus:left-0 focus:z-50 focus:p-4 focus:bg-primary focus:text-primary-foreground">
