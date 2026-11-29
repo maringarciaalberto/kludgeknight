@@ -78,6 +78,12 @@ The keyboard has one keymap, so a key holds one version: `⌘C` is still `⌘C` 
 
 On an RK837, `Ctrl+A` sends Control and A, and Copy (`⌘C`) and Paste (`⌘V`) work on macOS. The other shortcuts have not been checked. Shortcuts count as remapped keys, are included in backups and cannot be confirmed in the app; use the W3C Key Event Viewer to check them.
 
+## Lighting
+
+Opening the **Lighting** tab sends nothing: settings reach the keyboard only with **Apply to keyboard**. The app cannot read the current lighting, so it cannot restore what you had before. **Reset All Keys to Default** and backups do not cover lighting.
+
+Observed on an RK837: after applying a mode and a color from the app, the keyboard can still change modes with its own Fn combinations, and single-color effects keep that color. Changing lighting did not affect the key remaps. In Steady mode, Fn + ↓ and Fn + ↑ were enough to switch the light off and on.
+
 ## Warnings before risky remaps
 
 The app asks for confirmation before it:
