@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState } from 'react';
 import { useToast } from '../hooks/useToast';
 import type { KeyboardDevice } from '../models/KeyboardDevice';
 import type { LightingMode } from '../types/keyboard';
@@ -7,7 +7,6 @@ import { Slider } from '@/components/ui/slider';
 import { LightingNotSupportedError, RGBNotSupportedError } from '../errors/KludgeKnightErrors';
 import { ERROR_MESSAGES } from '../constants/errorMessages';
 import { ColorWheel } from './ColorWheel';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Spinner } from './Spinner';
 import { LightingHelp } from './LightingHelp';
@@ -25,42 +24,9 @@ export function LightingControls({ device, initialSettings }: LightingControlsPr
   const [settings, setSettings] = useState<StandardLightingSettings | null>(initialSettings);
   const [applied, setApplied] = useState<StandardLightingSettings | null>(initialSettings);
   const [isApplying, setIsApplying] = useState(false);
-  const selectedModeRef = useRef<HTMLButtonElement>(null);
-  const scrollContainerRef = useRef<HTMLDivElement>(null);
-  const [showTopShadow, setShowTopShadow] = useState(false);
-  const [showBottomShadow, setShowBottomShadow] = useState(false);
 
   const isDemo = !!device.isDemo;
   const selectedModeIndex = settings?.modeIndex ?? null;
-
-  // Scroll to initially selected mode after layout and update shadows
-  useEffect(() => {
-    selectedModeRef.current?.scrollIntoView({ block: 'center' });
-
-    // Check if scrollable and update shadows
-    const container = scrollContainerRef.current;
-    if (container) {
-      const isScrollable = container.scrollHeight > container.clientHeight;
-      setShowBottomShadow(isScrollable);
-    }
-  }, []);
-
-  // Handle scroll to update shadows
-  const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
-    const target = e.currentTarget;
-    const scrollTop = target.scrollTop;
-    const scrollHeight = target.scrollHeight;
-    const clientHeight = target.clientHeight;
-
-    // Only show shadows if content is scrollable
-    const isScrollable = scrollHeight > clientHeight;
-
-    // Show top shadow if scrolled down from top
-    setShowTopShadow(isScrollable && scrollTop > 0);
-
-    // Show bottom shadow if not at bottom (with 1px tolerance)
-    setShowBottomShadow(isScrollable && scrollTop + clientHeight < scrollHeight - 1);
-  };
 
   // Nothing is written until the user asks for it: the app cannot read the
   // keyboard's lighting, so sending on open would silently overwrite it.
@@ -135,82 +101,55 @@ export function LightingControls({ device, initialSettings }: LightingControlsPr
   const colorHex = `#${color.r.toString(16).padStart(2, '0')}${color.g.toString(16).padStart(2, '0')}${color.b.toString(16).padStart(2, '0')}`;
 
   return (
-    <div className="space-y-6">
-    <LightingHelp pid={device.config.pid} />
-
-    <div className="flex flex-wrap items-center justify-center gap-3">
-      <Button onClick={handleApply} disabled={isApplying}>
-        {isApplying && <Spinner size="sm" className="text-primary-foreground" />}
-        {isDemo && <span className="mr-1">[DEMO]</span>}
-        Apply to keyboard
-      </Button>
-      <Button onClick={() => setSettings(applied)} disabled={!hasChanges || isApplying} variant="outline">
-        Discard changes
-      </Button>
-      <span className="text-sm text-muted-foreground" aria-live="polite">
-        {hasChanges ? 'You have changes that have not been applied.' : 'No pending changes.'}
-      </span>
-    </div>
-
-    <div className="flex justify-center">
-      <div className="flex flex-wrap gap-8 justify-center">
-        {/* Left column - Mode selector */}
-        <div className="space-y-3 w-full sm:w-[300px]">
-        <div className="flex items-baseline gap-2">
-          <h3 className="text-sm font-semibold text-foreground">Lighting Modes</h3>
-          <span className="text-xs text-muted-foreground">
-            {device.config.rgb ? 'RGB' : 'Single-color'}
-          </span>
-          {isDemo && (
-            <Badge variant="outline" className="text-xs text-primary border-primary">
-              DEMO
-            </Badge>
-          )}
-        </div>
-        <div className="relative border border-border rounded-lg overflow-hidden">
-          {/* Top shadow overlay */}
-          {showTopShadow && (
-            <div
-              className="absolute top-0 left-0 right-0 h-4 pointer-events-none z-10 bg-gradient-to-b from-foreground/10 to-transparent"
-            />
-          )}
-
-          {/* Bottom shadow overlay */}
-          {showBottomShadow && (
-            <div
-              className="absolute bottom-0 left-0 right-0 h-4 pointer-events-none z-10 bg-gradient-to-t from-foreground/10 to-transparent"
-            />
-          )}
-
-          <div
-            ref={scrollContainerRef}
-            onScroll={handleScroll}
-            className="max-h-[300px] overflow-y-auto"
-            role="listbox"
-            aria-label="Lighting modes"
-          >
-            {device.config.lightingModes.map((mode: LightingMode) => (
-              <button
-                key={mode.index}
-                ref={mode.index === selectedModeIndex ? selectedModeRef : null}
-                onClick={() => setSelectedModeIndex(mode.index)}
-                role="option"
-                aria-selected={mode.index === selectedModeIndex}
-                className={`w-full px-4 py-3 text-left text-sm transition-colors border-b border-border last:border-b-0 ${
-                  mode.index === selectedModeIndex
-                    ? 'bg-primary text-primary-foreground font-medium'
-                    : 'bg-background text-foreground hover:bg-accent'
-                }`}
-              >
-                {mode.name}
-              </button>
-            ))}
-          </div>
+    <div className="space-y-4">
+      {/* Same place and behaviour as the action bar of Key Mapping */}
+      <div className="sticky top-2 z-30 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 py-3 shadow-md">
+        <p className="text-sm text-card-foreground" aria-live="polite">
+          {hasChanges
+            ? <strong>You have changes that have not been applied.</strong>
+            : <span className="text-muted-foreground">No pending changes. Nothing is sent until you apply.</span>}
+        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button onClick={() => setSettings(applied)} disabled={!hasChanges || isApplying} variant="ghost" size="sm">
+            Discard changes
+          </Button>
+          <Button onClick={handleApply} disabled={isApplying} size="sm">
+            {isApplying && <Spinner size="sm" className="text-primary-foreground" />}
+            Apply to keyboard
+          </Button>
         </div>
       </div>
 
-      {/* Right column - Controls */}
-      <div className="space-y-6 w-full sm:w-auto sm:max-w-md">
+      <LightingHelp pid={device.config.pid} />
+
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <section aria-labelledby="effect-title" className="rounded-lg border border-border p-4">
+          <div className="mb-3 flex items-baseline gap-2">
+            <h3 id="effect-title" className="text-sm font-semibold text-foreground">Lighting mode</h3>
+            <span className="text-xs text-muted-foreground">
+              {device.config.rgb ? 'RGB' : 'Single-color'}
+            </span>
+          </div>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" role="listbox" aria-labelledby="effect-title">
+            {device.config.lightingModes.map((mode: LightingMode) => (
+              <button
+                key={mode.index}
+                onClick={() => setSelectedModeIndex(mode.index)}
+                role="option"
+                aria-selected={mode.index === selectedModeIndex}
+                className={`min-h-11 cursor-pointer rounded-md border px-3 py-2 text-left text-sm transition-colors ${
+                  mode.index === selectedModeIndex
+                    ? 'border-primary bg-primary font-medium text-primary-foreground'
+                    : 'border-border bg-background text-foreground hover:bg-accent'
+                }`}
+              >
+                {mode.name.replace(/_/g, ' ')}
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section aria-label="Settings of the selected mode" className="space-y-6 rounded-lg border border-border p-4">
         {/* Sleep timer */}
         {!isOffMode && (
           <div className="space-y-3">
@@ -268,7 +207,7 @@ export function LightingControls({ device, initialSettings }: LightingControlsPr
         {/* Color mode selector */}
         {flags?.random && (
           <div className="space-y-3">
-            <span id="color-mode-label" className="text-sm font-medium text-foreground block">Color</span>
+            <span id="color-mode-label" className="text-sm font-medium text-foreground block">Color mode</span>
             <div className="inline-flex bg-muted border border-border rounded-lg p-0.5" role="group" aria-labelledby="color-mode-label">
               <button
                 onClick={() => setRandomColor(false)}
@@ -302,7 +241,7 @@ export function LightingControls({ device, initialSettings }: LightingControlsPr
             <span id="color-picker-label" className="text-sm font-medium text-foreground">Color</span>
             <div className="flex flex-col items-start gap-3">
               <ColorWheel color={color} onChange={setColor} size={200} />
-              <div className="flex flex-wrap gap-2" role="group" aria-labelledby="color-picker-label">
+              <div className="flex flex-wrap gap-1.5" role="group" aria-labelledby="color-picker-label">
                 {[
                   { name: 'White', r: 255, g: 255, b: 255 },
                   { name: 'Red', r: 255, g: 0, b: 0 },
@@ -316,7 +255,7 @@ export function LightingControls({ device, initialSettings }: LightingControlsPr
                   <button
                     key={preset.name}
                     onClick={() => setColor({ r: preset.r, g: preset.g, b: preset.b })}
-                    className="w-8 h-8 rounded border-2 border-border hover:border-primary transition-colors"
+                    className="w-7 h-7 rounded border-2 border-border hover:border-primary transition-colors"
                     style={{ backgroundColor: `rgb(${preset.r}, ${preset.g}, ${preset.b})` }}
                     title={preset.name}
                     aria-label={`Set color to ${preset.name}`}
@@ -334,9 +273,8 @@ export function LightingControls({ device, initialSettings }: LightingControlsPr
             No additional controls available for this mode.
           </div>
         )}
-        </div>
+        </section>
       </div>
-    </div>
     </div>
   );
 }

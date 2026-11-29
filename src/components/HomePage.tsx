@@ -350,56 +350,81 @@ export function HomePage({ initialKeyboards, imageManifest }: HomePageProps = {}
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8">
-      {/* Hero Section with CTA */}
-      <header className="text-center py-8">
-        <h1 className="text-4xl font-bold text-foreground mb-3">
-          Open source Royal Kludge software<br />for Mac, Linux, and Windows
-        </h1>
-        <p className="text-xl text-muted-foreground">
-          Remap keys and configure lighting in your browser — no installation required
-        </p>
-        <p className="text-sm text-muted-foreground mt-2 mb-4">
-          Unofficial software, not affiliated with Royal Kludge.<br />
-          Built through reverse engineering and referencing other works like <a href="https://rnayabed.github.io/rangoli_website/" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Rangoli</a>.
-        </p>
+    <div className="space-y-6">
+      {/* Hero: what it is and how to start, side by side */}
+      <header className="grid items-start gap-8 py-4 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+        <div>
+          <h1 className="mb-3 text-balance text-4xl font-bold text-foreground">
+            Open source Royal Kludge software for Mac, Linux, and Windows
+          </h1>
+          <p className="max-w-prose text-lg text-muted-foreground">
+            Remap keys and configure lighting in your browser, with no installation required.
+          </p>
+
+          <div className="mt-6 flex flex-wrap items-start gap-3">
+            <ConnectButton />
+            <Button
+              onClick={() => setShowDemoSelector(!showDemoSelector)}
+              variant="outline"
+              size="lg"
+              className="px-6 py-5 text-base"
+              aria-expanded={showDemoSelector}
+            >
+              <Rocket className="w-4 h-4 mr-2" />
+              {showDemoSelector ? 'Hide Demo Mode' : 'Try Demo Mode'}
+            </Button>
+          </div>
+
+          <p className="mt-6 mb-2 max-w-prose text-sm text-muted-foreground">
+            Unofficial software, not affiliated with Royal Kludge. Built through reverse engineering and referencing other works like <a href="https://rnayabed.github.io/rangoli_website/" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Rangoli</a>.
+          </p>
 
         {/* GitHub Link */}
         <a
           href="https://github.com/vinc3m1/kludgeknight"
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center text-base text-foreground/80 hover:text-foreground transition-colors mb-6"
+          className="inline-flex items-center text-sm text-foreground/80 hover:text-foreground transition-colors"
         >
-          <svg className="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 24 24">
+          <svg className="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 24 24">
             <path fillRule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clipRule="evenodd" />
           </svg>
           View Source on GitHub
         </a>
 
-        {/* CTA - Connect Keyboard & Demo Mode */}
-        <div className="flex flex-col items-center gap-4">
-          <ConnectButton />
+        </div>
 
-          <div className="flex items-center gap-3">
-            <div className="h-px bg-border w-16"></div>
-            <span className="text-sm text-muted-foreground">or</span>
-            <div className="h-px bg-border w-16"></div>
-          </div>
-
-          <Button
-            onClick={() => setShowDemoSelector(!showDemoSelector)}
-            variant="outline"
-            size="lg"
-            className="px-8 py-6 text-lg"
-          >
-            <Rocket className="w-5 h-5 mr-2" />
-            {showDemoSelector ? 'Hide Demo Mode' : 'Try Demo Mode'}
-          </Button>
+        <Card>
+          <CardHeader>
+            <CardTitle>How to start</CardTitle>
+          </CardHeader>
+          <CardContent>
+          <ol className="space-y-3 text-card-foreground">
+            <li className="flex items-start">
+              <span className="flex-shrink-0 w-6 h-6 flex items-center justify-center bg-primary text-primary-foreground rounded-full text-sm font-bold mr-3">1</span>
+              <span>Connect Royal Kludge keyboard via USB (Bluetooth not supported)</span>
+            </li>
+            <li className="flex items-start">
+              <span className="flex-shrink-0 w-6 h-6 flex items-center justify-center bg-primary text-primary-foreground rounded-full text-sm font-bold mr-3">2</span>
+              <span>Click Connect Keyboard button</span>
+            </li>
+            <li className="flex items-start">
+              <span className="flex-shrink-0 w-6 h-6 flex items-center justify-center bg-primary text-primary-foreground rounded-full text-sm font-bold mr-3">3</span>
+              <span>Select keyboard from browser dialog and click Connect</span>
+            </li>
+          </ol>
+          <Alert className="mt-4">
+            <AlertDescription>
+              Chrome, Edge, or Opera required (desktop only). WebHID not supported in Firefox/Safari or mobile browsers.
+            </AlertDescription>
+          </Alert>
+          </CardContent>
+        </Card>
+      </header>
 
           {/* Demo Mode Keyboard Selector */}
           {showDemoSelector && (
-            <Card className="w-full mt-4">
+            <Card className="w-full">
               <CardHeader>
                 <CardTitle>Select a Keyboard to Demo</CardTitle>
               </CardHeader>
@@ -418,16 +443,11 @@ export function HomePage({ initialKeyboards, imageManifest }: HomePageProps = {}
               </CardContent>
             </Card>
           )}
-        </div>
-      </header>
 
       {/* Features / Value Props */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Features</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid md:grid-cols-2 gap-4">
+      <section aria-labelledby="features-title" className="border-y border-border py-6">
+        <h2 id="features-title" className="sr-only">Features</h2>
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           <div className="flex items-start space-x-3">
             <div className="flex-shrink-0 w-10 h-10 bg-primary rounded-lg flex items-center justify-center" aria-hidden="true">
               <svg className="w-6 h-6 text-primary-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -476,57 +496,35 @@ export function HomePage({ initialKeyboards, imageManifest }: HomePageProps = {}
             </div>
           </div>
           </div>
-        </CardContent>
-      </Card>
+      </section>
 
-      {/* Privacy Notice */}
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+      {/* Important Limitations */}
       <Card>
         <CardHeader>
-          <CardTitle>Everything Runs Locally</CardTitle>
+          <CardTitle>Limitations</CardTitle>
         </CardHeader>
         <CardContent>
-        <div className="flex items-start space-x-4">
-          <div className="flex-shrink-0" aria-hidden="true">
-            <div className="w-12 h-12 bg-secondary rounded-lg flex items-center justify-center">
-              <svg className="w-7 h-7 text-secondary-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-              </svg>
+        <ul className="space-y-3 text-card-foreground">
+          <li className="flex items-start">
+            <svg className="flex-shrink-0 w-5 h-5 text-accent mt-0.5 mr-2" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+              <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+            </svg>
+            <div>
+              <p className="font-semibold text-card-foreground">Can&apos;t read existing mappings from keyboard</p>
+              <p className="text-sm text-muted-foreground">RK firmware only accepts writes. KludgeKnight starts with default layout and can only save mappings to browser localStorage.</p>
             </div>
-          </div>
-          <div className="flex-1">
-            <p className="text-card-foreground">
-              Hosted as a static site on GitHub Pages with no backend. All configuration happens directly between browser and keyboard via WebHID. Settings stored in browser localStorage only.
-            </p>
-          </div>
-        </div>
-        </CardContent>
-      </Card>
-
-      {/* Getting Started */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Instructions</CardTitle>
-        </CardHeader>
-        <CardContent>
-        <ol className="space-y-3 text-card-foreground">
-          <li className="flex items-start">
-            <span className="flex-shrink-0 w-6 h-6 flex items-center justify-center bg-primary text-primary-foreground rounded-full text-sm font-bold mr-3">1</span>
-            <span>Connect Royal Kludge keyboard via USB (Bluetooth not supported)</span>
           </li>
           <li className="flex items-start">
-            <span className="flex-shrink-0 w-6 h-6 flex items-center justify-center bg-primary text-primary-foreground rounded-full text-sm font-bold mr-3">2</span>
-            <span>Click Connect Keyboard button</span>
+            <svg className="flex-shrink-0 w-5 h-5 text-accent mt-0.5 mr-2" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+              <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+            </svg>
+            <div>
+              <p className="font-semibold text-card-foreground">Settings only saved in browser localStorage</p>
+              <p className="text-sm text-muted-foreground">Since keyboard firmware can&apos;t be read, settings are saved to browser localStorage as a fallback. No backend means these stay local to one browser. Clearing browser data or switching browsers resets to defaults.</p>
+            </div>
           </li>
-          <li className="flex items-start">
-            <span className="flex-shrink-0 w-6 h-6 flex items-center justify-center bg-primary text-primary-foreground rounded-full text-sm font-bold mr-3">3</span>
-            <span>Select keyboard from browser dialog and click Connect</span>
-          </li>
-        </ol>
-        <Alert className="mt-4">
-          <AlertDescription>
-            Chrome, Edge, or Opera required (desktop only). WebHID not supported in Firefox/Safari or mobile browsers.
-          </AlertDescription>
-        </Alert>
+        </ul>
         </CardContent>
       </Card>
 
@@ -568,34 +566,7 @@ export function HomePage({ initialKeyboards, imageManifest }: HomePageProps = {}
         </CardContent>
       </Card>
 
-      {/* Important Limitations */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Limitations</CardTitle>
-        </CardHeader>
-        <CardContent>
-        <ul className="space-y-3 text-card-foreground">
-          <li className="flex items-start">
-            <svg className="flex-shrink-0 w-5 h-5 text-accent mt-0.5 mr-2" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
-              <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-            </svg>
-            <div>
-              <p className="font-semibold text-card-foreground">Can&apos;t read existing mappings from keyboard</p>
-              <p className="text-sm text-muted-foreground">RK firmware only accepts writes. KludgeKnight starts with default layout and can only save mappings to browser localStorage.</p>
-            </div>
-          </li>
-          <li className="flex items-start">
-            <svg className="flex-shrink-0 w-5 h-5 text-accent mt-0.5 mr-2" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
-              <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-            </svg>
-            <div>
-              <p className="font-semibold text-card-foreground">Settings only saved in browser localStorage</p>
-              <p className="text-sm text-muted-foreground">Since keyboard firmware can&apos;t be read, settings are saved to browser localStorage as a fallback. No backend means these stay local to one browser. Clearing browser data or switching browsers resets to defaults.</p>
-            </div>
-          </li>
-        </ul>
-        </CardContent>
-      </Card>
+      </div>
 
       {/* Supported Keyboards */}
       <Card>
@@ -693,12 +664,32 @@ export function HomePage({ initialKeyboards, imageManifest }: HomePageProps = {}
         </CardContent>
       </Card>
 
-      {/* License */}
+      {/* Privacy Notice */}
       <Card>
         <CardHeader>
-          <CardTitle>License</CardTitle>
+          <CardTitle>Everything Runs Locally</CardTitle>
         </CardHeader>
         <CardContent>
+        <div className="flex items-start space-x-4">
+          <div className="flex-shrink-0" aria-hidden="true">
+            <div className="w-12 h-12 bg-secondary rounded-lg flex items-center justify-center">
+              <svg className="w-7 h-7 text-secondary-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+              </svg>
+            </div>
+          </div>
+          <div className="flex-1">
+            <p className="text-card-foreground">
+              Hosted as a static site on GitHub Pages with no backend. All configuration happens directly between browser and keyboard via WebHID. Settings stored in browser localStorage only.
+            </p>
+          </div>
+        </div>
+        </CardContent>
+      </Card>
+
+      {/* License */}
+      <details className="rounded-lg border border-border bg-card px-4 py-3">
+        <summary className="mb-1 cursor-pointer font-semibold text-card-foreground">License (GPL v3 or later)</summary>
         <div className="text-sm text-card-foreground space-y-2 font-mono bg-muted p-4 rounded border border-border">
           <p>Kludge Knight - Browser-based Software for Royal Kludge Keyboards</p>
           <p>Copyright (C) 2025 Vince Mi (vinc3m1)</p>
@@ -715,8 +706,7 @@ export function HomePage({ initialKeyboards, imageManifest }: HomePageProps = {}
             GNU General Public License for more details.
           </p>
         </div>
-        </CardContent>
-      </Card>
+      </details>
 
     </div>
   );

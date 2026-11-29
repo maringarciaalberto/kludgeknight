@@ -17,12 +17,12 @@ export function ConnectButton() {
   }, []);
 
   return (
-    <div className="flex flex-col items-center gap-4 w-full max-w-md">
+    <div className="flex max-w-md flex-col items-start gap-4">
       <Button
         onClick={requestDevice}
         disabled={!isWebHIDSupported || isConnecting}
         size="lg"
-        className="px-8 py-6 text-lg shadow-lg hover:shadow-xl"
+        className="px-6 py-5 text-base"
       >
         {isConnecting && <Spinner size="md" className="text-primary-foreground" />}
         {isConnecting ? 'Connecting...' : 'Connect Keyboard'}
@@ -31,7 +31,7 @@ export function ConnectButton() {
       {mounted && !isWebHIDSupported && (
         <Alert variant="destructive">
           <TriangleAlert />
-          <AlertDescription className="text-center">
+          <AlertDescription>
             {ERROR_MESSAGES.WEBHID_NOT_AVAILABLE}
           </AlertDescription>
         </Alert>

@@ -55,8 +55,8 @@ export function ConfirmationPanel({
   }
 
   return (
-    <Card>
-      <CardContent className="space-y-3">
+    <Card className="py-3 shadow-md">
+      <CardContent className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="font-bold text-card-foreground">Confirming keys in {modeName} mode</h3>
           <span className="text-sm text-muted-foreground">

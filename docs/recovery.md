@@ -60,7 +60,7 @@ In the drawing, a key is in one of three states:
 | **Confirmed** (check mark) | You checked it. |
 | **Remapped** (tinted) | The app assigned it another function. Remapped keys cannot be confirmed. |
 
-To confirm keys, turn on **Confirmation mode**, click a key in the drawing and press that same key. It is confirmed if the browser receives the expected code. Otherwise it stays unconfirmed and the app shows what arrived. Confirmation mode itself writes nothing to the keyboard, but **Reset All** and **Import backup** are still available and do write.
+To confirm keys, switch to **Confirm keys**, click a key in the drawing and press that same key. It is confirmed if the browser receives the expected code. Otherwise it stays unconfirmed and the app shows what arrived. Confirming writes nothing to the keyboard, but **Reset All** and **Import backup** are still available and do write.
 
 - For keys the browser cannot detect, such as Fn and media keys, check them yourself and click **Mark as confirmed**.
 - The app cannot tell which physical key sent a code, so press only the one you selected.

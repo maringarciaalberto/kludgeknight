@@ -20,26 +20,21 @@ function AppContent({ initialKeyboards, imageManifest }: AppProps = {}) {
   return (
     <div className="min-h-screen bg-background">
       <header className="bg-card shadow-sm border-b border-border">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
           <div className="flex flex-wrap items-center justify-between gap-4">
             {/* Title */}
-            <h1 className="text-2xl font-bold text-foreground">Kludge Knight</h1>
+            <h1 className="text-xl font-bold text-foreground">Kludge Knight</h1>
 
             {/* Theme controls */}
             <div className="flex items-center gap-3">
-              <div className="flex items-center gap-2">
-                <span className="text-sm text-muted-foreground">
-                  Themes by <a href="https://tweakcn.com/" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">tweakcn</a>:
-                </span>
-                <ThemeSelector />
-              </div>
+              <ThemeSelector />
               <ThemeToggle />
             </div>
           </div>
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         {!device ? (
           <HomePage initialKeyboards={initialKeyboards} imageManifest={imageManifest} />
         ) : (
@@ -53,9 +48,10 @@ function AppContent({ initialKeyboards, imageManifest }: AppProps = {}) {
       </main>
 
       <footer className="bg-card border-t border-border mt-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <p className="text-center text-sm text-muted-foreground">
-            Unofficial browser-based Royal Kludge software
+            Unofficial browser-based Royal Kludge software. Themes by{' '}
+            <a href="https://tweakcn.com/" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">tweakcn</a>.
           </p>
           <p className="text-center text-xs text-muted-foreground mt-2">
             <a
