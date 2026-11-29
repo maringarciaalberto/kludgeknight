@@ -127,7 +127,7 @@ export function KeyboardDrawing({ device, geometry, onKeyClick, selectedKeyIndex
       <svg
         viewBox={`${bounds.x} ${bounds.y} ${bounds.width} ${bounds.height}`}
         className="w-full h-auto"
-        style={{ maxHeight: '400px' }}
+        style={{ maxHeight: '440px' }}
         role="group"
         aria-label={`${device.config.name} keys`}
       >

@@ -1,12 +1,10 @@
 import { useState, useRef, useEffect } from 'react';
 import type { KeyboardDevice } from '../models/KeyboardDevice';
-import { KeyRemapper, KeyRemapperActionButton } from './KeyRemapper';
-import { BackupControls } from './BackupControls';
+import { KeyRemapper } from './KeyRemapper';
 import { LightingControls } from './LightingControls';
 import { KeyboardSelector } from './KeyboardSelector';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Alert, AlertDescription } from '@/components/ui/alert';
 import { TriangleAlert, ExternalLink } from 'lucide-react';
 import type { ImageManifest } from '../utils/buildImageManifest';
 import { useDevices } from '../hooks/useDevices';
@@ -14,6 +12,11 @@ import { getRKDevices } from '../utils/rkConfig';
 import { isRKWebSoftwareSupported, RK_WEB_SOFTWARE_URL } from '../constants/rkWebSoftware';
 
 type Tab = 'keys' | 'lighting';
+
+const TABS: { id: Tab; name: string }[] = [
+  { id: 'keys', name: 'Key Mapping' },
+  { id: 'lighting', name: 'Lighting' },
+];
 
 interface DeviceEditorProps {
   device: KeyboardDevice;
@@ -51,161 +54,102 @@ export function DeviceEditor({ device, imageManifest, onDisconnect }: DeviceEdit
   };
 
   return (
-    <div className="space-y-8">
-      {/* DEMO MODE WARNING BANNER */}
+    <div className="space-y-4">
       {isDemo && (
-        <Alert className="bg-accent/50 border-accent">
-          <TriangleAlert className="h-5 w-5 text-accent-foreground" />
-          <AlertDescription className="text-accent-foreground">
-            <div className="flex flex-col gap-2">
-              <div className="font-bold text-base">DEMO MODE - No Keyboard Connected</div>
-              <div className="text-sm">
-                You are exploring the interface without a physical keyboard. All operations are simulated — changes are not saved and nothing is written to hardware.
-              </div>
-            </div>
-          </AlertDescription>
-        </Alert>
+        <div role="status" className="flex items-start gap-2 rounded-lg border border-accent bg-accent/50 px-4 py-2 text-sm text-accent-foreground">
+          <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" />
+          <p><strong>Demo mode.</strong> No keyboard is connected: changes are simulated, not saved, and nothing is written to hardware.</p>
+        </div>
       )}
 
-      {/* OFFICIAL RK WEB SOFTWARE BANNER */}
-      {isRKWebSoftwareSupported(device.config.pid) && (
-        <Alert className="border-primary/30 bg-primary/5">
-          <ExternalLink className="h-4 w-4 text-primary" />
-          <AlertDescription className="text-sm">
-            <p>This keyboard is also supported by <a href={RK_WEB_SOFTWARE_URL} target="_blank" rel="noopener noreferrer" className="font-medium text-primary hover:underline">RK&apos;s official web configurator</a>, which has full support for macros and media keys.</p>
-          </AlertDescription>
-        </Alert>
-      )}
-
-      <Card>
-        <CardContent>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <p className="text-xs text-muted-foreground mb-1">
-                {isDemo ? 'Demo Keyboard' : 'Connected Device'}
-              </p>
-              <h2 className="text-lg font-semibold text-card-foreground">
-                {device.config.name}
-                {isDemo && <span className="ml-2 text-sm font-medium text-primary">(DEMO)</span>}
-              </h2>
-              <p className="text-sm font-normal text-muted-foreground mt-1">
-                <span className="whitespace-nowrap">VID: {device.hidDevice.vendorId.toString(16).toUpperCase().padStart(4, '0')}</span>
-                {' · '}
-                <span className="whitespace-nowrap">PID: {device.config.pid.toUpperCase()}</span>
-              </p>
-            </div>
-            <div className="flex items-center gap-2 shrink-0">
-              {isDemo && (
-                <Button
-                  onClick={() => setShowKeyboardSwitcher(!showKeyboardSwitcher)}
-                  variant="secondary"
-                  size="sm"
-                >
-                  Switch Keyboard
-                </Button>
-              )}
-              <Button
-                onClick={() => onDisconnect(device)}
-                variant="outline"
-                size="sm"
-              >
-                {isDemo ? 'Exit Demo' : 'Disconnect'}
-              </Button>
-            </div>
+      <Card className="gap-0 py-0">
+        {/* Workspace bar: which keyboard, what you are editing, and how to leave */}
+        <div className="grid items-center gap-3 border-b border-border px-4 py-3 sm:px-6 md:grid-cols-[1fr_auto_1fr]">
+          <div className="min-w-0">
+            <h2 className="truncate text-lg font-semibold text-card-foreground">{device.config.name}</h2>
+            <p className="text-xs text-muted-foreground">
+              {isDemo ? 'Demo keyboard' : 'Connected'}, VID {device.hidDevice.vendorId.toString(16).toUpperCase().padStart(4, '0')}, PID {device.config.pid.toUpperCase()}
+            </p>
           </div>
 
-          {/* Keyboard Switcher */}
-          {isDemo && showKeyboardSwitcher && (
-            <div className="mt-4 pt-4 border-t border-border">
-              <KeyboardSelector
-                keyboards={keyboards}
-                onSelect={handleSwitchKeyboard}
-                currentPid={device.config.pid}
-                showRandom={true}
-              />
+          {device.config.lightEnabled ? (
+            <div className="inline-flex justify-self-start rounded-lg border border-border bg-muted p-1 md:justify-self-center" role="tablist" aria-label="Device configuration tabs">
+              {TABS.map(tab => (
+                <button
+                  key={tab.id}
+                  id={`${tab.id}-tab`}
+                  onClick={() => setActiveTab(tab.id)}
+                  role="tab"
+                  aria-selected={activeTab === tab.id}
+                  aria-controls={`${tab.id}-panel`}
+                  className={`cursor-pointer whitespace-nowrap rounded-md px-5 py-1.5 text-sm font-medium transition-colors ${
+                    activeTab === tab.id
+                      ? 'bg-primary text-primary-foreground shadow-sm'
+                      : 'text-muted-foreground hover:bg-accent hover:text-foreground'
+                  }`}
+                >
+                  {tab.name}
+                </button>
+              ))}
+            </div>
+          ) : <div />}
+
+          <div className="flex items-center gap-2 md:justify-self-end">
+            {isDemo && (
+              <Button
+                onClick={() => setShowKeyboardSwitcher(!showKeyboardSwitcher)}
+                variant="secondary"
+                size="sm"
+                aria-expanded={showKeyboardSwitcher}
+              >
+                Switch Keyboard
+              </Button>
+            )}
+            <Button onClick={() => onDisconnect(device)} variant="outline" size="sm">
+              {isDemo ? 'Exit Demo' : 'Disconnect'}
+            </Button>
+          </div>
+        </div>
+
+        {isDemo && showKeyboardSwitcher && (
+          <div className="border-b border-border px-4 py-4 sm:px-6">
+            <KeyboardSelector
+              keyboards={keyboards}
+              onSelect={handleSwitchKeyboard}
+              currentPid={device.config.pid}
+              showRandom={true}
+            />
+          </div>
+        )}
+
+        <CardContent className="px-4 py-5 sm:px-6">
+          <div
+            id="keys-panel"
+            role="tabpanel"
+            aria-labelledby="keys-tab"
+            className={activeTab === 'keys' ? '' : 'hidden'}
+          >
+            <KeyRemapper device={device} imageManifest={imageManifest} />
+          </div>
+          {/* Lazy load lighting tab - only mount on first visit, then keep mounted */}
+          {device.config.lightEnabled && lightingTabVisitedRef.current && (
+            <div
+              id="lighting-panel"
+              role="tabpanel"
+              aria-labelledby="lighting-tab"
+              className={activeTab === 'lighting' ? '' : 'hidden'}
+            >
+              <LightingControls device={device} initialSettings={device.lightingSettings} />
             </div>
           )}
         </CardContent>
       </Card>
 
-      {/* Tab switcher - only show if keyboard has lighting */}
-      {device.config.lightEnabled && (
-        <Card className="overflow-hidden">
-          <div className="flex flex-col items-center gap-4 py-4 px-6">
-            <div className="inline-flex bg-muted border border-border rounded-lg p-1 shrink-0" role="tablist" aria-label="Device configuration tabs">
-              <button
-                onClick={() => setActiveTab('keys')}
-                role="tab"
-                aria-selected={activeTab === 'keys'}
-                aria-controls="keys-panel"
-                id="keys-tab"
-                className={`px-6 py-2 text-sm font-medium rounded-md transition-all cursor-pointer whitespace-nowrap ${
-                  activeTab === 'keys'
-                    ? 'bg-primary text-primary-foreground shadow-sm'
-                    : 'text-muted-foreground hover:text-foreground hover:bg-accent'
-                }`}
-              >
-                Key Mapping
-              </button>
-              <button
-                onClick={() => setActiveTab('lighting')}
-                role="tab"
-                aria-selected={activeTab === 'lighting'}
-                aria-controls="lighting-panel"
-                id="lighting-tab"
-                className={`px-6 py-2 text-sm font-medium rounded-md transition-all cursor-pointer whitespace-nowrap ${
-                  activeTab === 'lighting'
-                    ? 'bg-primary text-primary-foreground shadow-sm'
-                    : 'text-muted-foreground hover:text-foreground hover:bg-accent'
-                }`}
-              >
-                Lighting
-              </button>
-            </div>
-            {activeTab === 'keys' && (
-              <div className="flex flex-wrap items-center gap-2">
-                <BackupControls device={device} />
-                <KeyRemapperActionButton device={device} />
-              </div>
-            )}
-          </div>
-          <CardContent>
-            <div
-              id="keys-panel"
-              role="tabpanel"
-              aria-labelledby="keys-tab"
-              className={activeTab === 'keys' ? '' : 'hidden'}
-            >
-              <KeyRemapper device={device} imageManifest={imageManifest} />
-            </div>
-            {/* Lazy load lighting tab - only mount on first visit, then keep mounted */}
-            {lightingTabVisitedRef.current && (
-              <div
-                id="lighting-panel"
-                role="tabpanel"
-                aria-labelledby="lighting-tab"
-                className={activeTab === 'lighting' ? '' : 'hidden'}
-              >
-                <LightingControls
-                  device={device}
-                  initialSettings={device.lightingSettings}
-                />
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      )}
-
-      {/* No tabs if keyboard doesn't have lighting */}
-      {!device.config.lightEnabled && (
-        <Card>
-          <CardContent>
-            <div className="mb-4">
-              <BackupControls device={device} />
-            </div>
-            <KeyRemapper device={device} imageManifest={imageManifest} />
-          </CardContent>
-        </Card>
+      {isRKWebSoftwareSupported(device.config.pid) && (
+        <p className="flex items-start gap-2 px-1 text-sm text-muted-foreground">
+          <ExternalLink className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>This keyboard is also supported by <a href={RK_WEB_SOFTWARE_URL} target="_blank" rel="noopener noreferrer" className="font-medium text-primary hover:underline">RK&apos;s official web configurator</a>, which has full support for macros and media keys.</span>
+        </p>
       )}
     </div>
   );

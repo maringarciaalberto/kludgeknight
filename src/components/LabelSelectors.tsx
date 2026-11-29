@@ -34,11 +34,14 @@ interface LabelSelectorsProps {
 
 export function LabelSelectors({ layout, os, onLayoutChange, onOsChange }: LabelSelectorsProps) {
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+    <div
+      className="flex flex-wrap items-center gap-x-4 gap-y-2"
+      title="Layout and System only change what you see and which shortcuts are offered. Nothing is written by changing them."
+    >
       <div className="flex items-center gap-2">
         <span className="text-sm text-card-foreground">Layout</span>
         <Select value={layout} onValueChange={(value) => onLayoutChange(value as LayoutChoice)}>
-          <SelectTrigger className="w-32" aria-label="Keyboard layout language">
+          <SelectTrigger className="w-28" aria-label="Keyboard layout language">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -53,7 +56,7 @@ export function LabelSelectors({ layout, os, onLayoutChange, onOsChange }: Label
       <div className="flex items-center gap-2">
         <span className="text-sm text-card-foreground">System</span>
         <Select value={os} onValueChange={(value) => onOsChange(value as OsChoice)}>
-          <SelectTrigger className="w-32" aria-label="Operating system">
+          <SelectTrigger className="w-28" aria-label="Operating system">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -65,9 +68,6 @@ export function LabelSelectors({ layout, os, onLayoutChange, onOsChange }: Label
           </SelectContent>
         </Select>
       </div>
-      <p className="text-xs text-muted-foreground">
-        Layout and System only change what you see and which shortcuts are offered; nothing is written by changing them. What a key types also depends on your computer&apos;s settings.
-      </p>
     </div>
   );
 }

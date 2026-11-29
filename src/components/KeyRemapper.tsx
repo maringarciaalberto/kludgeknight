@@ -13,6 +13,7 @@ import {
   type OsChoice,
 } from '../utils/keyLabels';
 import { LabelSelectors } from './LabelSelectors';
+import { BackupControls } from './BackupControls';
 import { ConfirmationPanel } from './ConfirmationPanel';
 import { useKeyConfirmation } from '../hooks/useKeyConfirmation';
 import { getKeyboardGeometry } from '../utils/keyboardGeometry';
@@ -108,7 +109,6 @@ export function KeyRemapperActionButton({ device }: { device: KeyboardDevice }) 
         variant="outline"
         size="sm"
       >
-        {isDemo && <span className="text-primary mr-1">[DEMO]</span>}
         Reset All Keys to Default
       </Button>
 
@@ -144,6 +144,20 @@ export function KeyRemapperActionButton({ device }: { device: KeyboardDevice }) 
   );
 }
 
+const PICKER_TABS = [
+  { id: 'keys', name: 'Keys' },
+  { id: 'shortcuts', name: 'Shortcuts' },
+  { id: 'navigation', name: 'Navigation & numpad' },
+  { id: 'media', name: 'Media & special' },
+] as const;
+
+type PickerTab = (typeof PICKER_TABS)[number]['id'];
+
+const MODES = [
+  { confirm: false, name: 'Remap' },
+  { confirm: true, name: 'Confirm keys' },
+] as const;
+
 interface KeyRemapperProps {
   device: KeyboardDevice;
   imageManifest?: ImageManifest;
@@ -158,6 +172,7 @@ export function KeyRemapper({ device, imageManifest }: KeyRemapperProps) {
   const [layoutChoice, setLayoutChoice] = useState(loadLayoutChoice);
   const [osChoice, setOsChoice] = useState(loadOsChoice);
   const [isConfirmMode, setIsConfirmMode] = useState(false);
+  const [pickerTab, setPickerTab] = useState<PickerTab>('keys');
   const containerRef = useRef<HTMLDivElement>(null);
   const confirmation = useKeyConfirmation({
     device,
@@ -259,6 +274,15 @@ export function KeyRemapper({ device, imageManifest }: KeyRemapperProps) {
       }}
     />
   );
+
+  const setMode = (confirm: boolean) => {
+    if (confirm === isConfirmMode) return;
+    handleClearSelection();
+    setIsConfirmMode(confirm);
+  };
+
+  const shownTarget = selectedTargetKey ?? currentMapping;
+  const toHex = (fw: FirmwareCode) => `0x${fw.toString(16).toUpperCase().padStart(4, '0')}`;
 
   // Render a keyboard row
   const renderKeyboardRow = (row: KeyboardRow, rowIndex: number | string, allowWrap: boolean = false) => {
@@ -419,48 +443,44 @@ export function KeyRemapper({ device, imageManifest }: KeyRemapperProps) {
   };
 
   return (
-    <div className="space-y-6" ref={containerRef}>
+    <div className="space-y-4" ref={containerRef}>
       {error && (
         <Alert variant="destructive">
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       )}
 
-      <Alert>
-        <AlertDescription>
-          The keyboard has a single keymap: every remap applies to both its Mac and Windows modes.
-        </AlertDescription>
-      </Alert>
-
-      {canConfirm && (
-        <div className="flex justify-end">
-          <Button
-            onClick={() => {
-              handleClearSelection();
-              setSelectedTargetKey(null);
-              setIsConfirmMode(!isConfirmMode);
-            }}
-            variant={isConfirmMode ? 'default' : 'outline'}
-            size="sm"
-            aria-pressed={isConfirmMode}
-          >
-            {isConfirmMode ? 'Exit confirmation mode' : 'Confirmation mode'}
-          </Button>
+      {/* View settings on the left, what you can do with the keymap on the right */}
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-3">
+        {labelSelectors}
+        <div className="flex flex-wrap items-center gap-2">
+          {canConfirm && (
+            <div className="inline-flex rounded-lg border border-border bg-muted p-1" role="group" aria-label="Keyboard mode">
+              {MODES.map(mode => (
+                <button
+                  key={mode.name}
+                  onClick={() => setMode(mode.confirm)}
+                  aria-pressed={isConfirmMode === mode.confirm}
+                  className={`cursor-pointer whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium transition-colors ${
+                    isConfirmMode === mode.confirm
+                      ? 'bg-primary text-primary-foreground'
+                      : 'text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  {mode.name}
+                </button>
+              ))}
+            </div>
+          )}
+          <span className="hidden h-6 w-px bg-border sm:block" aria-hidden="true" />
+          <BackupControls device={device} />
+          <KeyRemapperActionButton device={device} />
         </div>
-      )}
+      </div>
 
-      <KeyboardCanvas
-        confirmations={confirmation.marks}
-        device={device}
-        onKeyClick={handleKeyClick}
-        selectedKeyIndex={selectedKeyIndex ?? undefined}
-        imageManifest={imageManifest}
-        locale={locale}
-        os={osChoice}
-      />
-
-      {isConfirmMode ? (
-        <>
+      {/* Same place as the Lighting apply bar; stays on screen while choosing a function further down */}
+      <div className="sticky top-2 z-30">
+        {isConfirmMode ? (
           <ConfirmationPanel
             os={osChoice}
             keyName={selectedKeyIndex === null || !defaultKeyInfo
@@ -476,156 +496,152 @@ export function KeyRemapper({ device, imageManifest }: KeyRemapperProps) {
             onConfirmByHand={confirmation.confirmByHand}
             onRemove={confirmation.removeConfirmation}
           />
-          {labelSelectors}
-        </>
-      ) : (
-      <Card>
-        <CardContent className="space-y-4">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div className="space-y-2">
-              <div className="flex flex-wrap items-center gap-2">
-                <h3 className="font-bold text-card-foreground whitespace-nowrap">Selected Key:</h3>
-                {selectedKeyIndex !== null ? (
-                  <span className="flex flex-wrap items-center gap-2">
-                    <Badge variant="outline" className="font-mono text-base px-3 py-1">
-                      {defaultKeyLabel || 'Unknown'}
-                    </Badge>
-                    {(currentMapping !== undefined || selectedTargetKey !== null) && (
+        ) : (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 py-3 shadow-md">
+            <div className="min-w-0" aria-live="polite">
+              {selectedKeyIndex === null ? (
+                <p className="text-sm text-muted-foreground">Select a key on the keyboard below to change what it does.</p>
+              ) : (
+                <>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge variant="outline" className="text-base px-3 py-1">{defaultKeyLabel || 'Unknown'}</Badge>
+                    {shownTarget !== undefined ? (
                       <>
-                        <span className="text-lg text-muted-foreground">→</span>
-                        <Badge
-                          variant={selectedTargetKey !== null ? "default" : "outline"}
-                          className="font-mono text-base px-3 py-1"
-                        >
-                          {getKeyName(selectedTargetKey !== null ? selectedTargetKey : currentMapping!, locale, osChoice)}
+                        <span className="text-muted-foreground" aria-label="does">→</span>
+                        <Badge variant={selectedTargetKey !== null ? 'default' : 'outline'} className="text-base px-3 py-1">
+                          {getKeyName(shownTarget, locale, osChoice)}
                         </Badge>
                       </>
+                    ) : (
+                      <span className="text-sm text-muted-foreground">Choose its new function under the keyboard.</span>
                     )}
-                  </span>
-                ) : (
-                  <Badge variant="outline" className="font-mono text-base px-3 py-1 text-muted-foreground">
-                    None
-                  </Badge>
-                )}
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {selectedKeyIndex !== null ? (
-                  <>
-                    <Badge variant="secondary" className="font-mono text-xs shrink-0">
-                      key: {selectedKeyIndex} code: {defaultKeyInfo?.vk.toString(16).toUpperCase() || '?'}
-                    </Badge>
-                    <span className="flex items-center gap-1.5 shrink-0">
-                      {defaultKeyInfo && (
-                        <Badge variant="secondary" className="font-mono text-xs shrink-0">
-                          fw=0x{defaultKeyInfo.fw.toString(16).toUpperCase().padStart(4, '0')}
-                        </Badge>
-                      )}
-                      {(currentMapping !== undefined || selectedTargetKey !== null) && (
-                        <>
-                          <span className="text-xs text-muted-foreground">→</span>
-                          <Badge variant="secondary" className="font-mono text-xs shrink-0">
-                            fw=0x{(selectedTargetKey ?? currentMapping)!.toString(16).toUpperCase().padStart(4, '0')}
-                          </Badge>
-                        </>
-                      )}
-                    </span>
-                  </>
-                ) : (
-                  <span className="text-xs text-muted-foreground">No key selected</span>
-                )}
-              </div>
+                  </div>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Key {selectedKeyIndex}
+                    {defaultKeyInfo && `, code ${toHex(defaultKeyInfo.fw)}`}
+                    {shownTarget !== undefined && ` to ${toHex(shownTarget)}`}
+                  </p>
+                </>
+              )}
             </div>
-            <div className="flex flex-wrap gap-2 w-full sm:w-auto sm:justify-end">
+            <div className="flex flex-wrap items-center gap-2">
               <Button
-                onClick={handleConfirmRemap}
-                disabled={selectedKeyIndex === null || selectedTargetKey === null || isLoading}
+                onClick={handleClearSelection}
+                disabled={selectedKeyIndex === null || isLoading}
+                variant="ghost"
                 size="sm"
               >
-                {isLoading && <Spinner size="sm" className="text-primary-foreground" />}
-                {isDemo && <span className="mr-1">[DEMO]</span>}
-                Apply
+                Clear selection
               </Button>
               <Button
                 onClick={handleSetToDefault}
                 disabled={selectedKeyIndex === null || isLoading}
-                variant="secondary"
+                variant="outline"
                 size="sm"
                 title={selectedKeyIndex !== null ? `Reset to default: ${defaultKeyLabel || 'Unknown'}` : 'Select a key first'}
               >
                 Set to Default
               </Button>
               <Button
-                onClick={handleClearSelection}
-                disabled={selectedKeyIndex === null || isLoading}
-                variant="outline"
+                onClick={handleConfirmRemap}
+                disabled={selectedKeyIndex === null || selectedTargetKey === null || isLoading}
                 size="sm"
+                className="min-w-24"
               >
-                Clear Selection
+                {isLoading && <Spinner size="sm" className="text-primary-foreground" />}
+                Apply
               </Button>
             </div>
           </div>
+        )}
+      </div>
 
-          <div className="space-y-4">
-            {labelSelectors}
+      <div>
+        <KeyboardCanvas
+          confirmations={confirmation.marks}
+          device={device}
+          onKeyClick={handleKeyClick}
+          selectedKeyIndex={selectedKeyIndex ?? undefined}
+          imageManifest={imageManifest}
+          locale={locale}
+          os={osChoice}
+        />
+        <p className="mt-2 text-sm text-muted-foreground">
+          The keyboard has a single keymap: every remap applies to both its Mac and Windows modes.
+        </p>
+      </div>
 
-            <div>
-              <h4 className="text-sm font-semibold mb-3 text-card-foreground">
-                Shortcuts for {osChoice === 'mac' ? 'Mac' : 'Windows'}
-              </h4>
-              <div className="flex flex-wrap gap-1">
-                {getShortcutsFor(osChoice).map(shortcut => (
-                  <Button
-                    key={shortcut.fw}
-                    onClick={() => setSelectedTargetKey(shortcut.fw)}
-                    disabled={selectedKeyIndex === null}
-                    variant={selectedTargetKey === shortcut.fw ? 'default' : 'outline'}
-                    size="sm"
-                    aria-pressed={selectedTargetKey === shortcut.fw}
-                    className={currentMapping === shortcut.fw && selectedTargetKey !== shortcut.fw ? 'border-primary text-primary' : ''}
-                  >
-                    {shortcut.name}
-                    <span className="font-mono text-xs opacity-70">{shortcut.keys}</span>
-                  </Button>
-                ))}
-              </div>
-            </div>
+      {!isConfirmMode && (
+        <section aria-label="Functions you can assign" className="rounded-lg border border-border">
+          <div className="flex flex-wrap gap-1 border-b border-border px-2 pt-2" role="tablist" aria-label="Kinds of function">
+            {PICKER_TABS.map(tab => (
+              <button
+                key={tab.id}
+                id={`picker-tab-${tab.id}`}
+                role="tab"
+                aria-selected={pickerTab === tab.id}
+                aria-controls="picker-panel"
+                onClick={() => setPickerTab(tab.id)}
+                className={`-mb-px cursor-pointer whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium transition-colors ${
+                  pickerTab === tab.id
+                    ? 'border-primary text-foreground'
+                    : 'border-transparent text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                {tab.name}
+              </button>
+            ))}
+          </div>
 
-            {/* Main Keyboard Layout - Only this scrolls horizontally */}
-            <div>
-              <h4 className="text-sm font-semibold mb-3 text-card-foreground">Standard Layout</h4>
+          <div id="picker-panel" role="tabpanel" aria-labelledby={`picker-tab-${pickerTab}`} className="min-h-72 p-4">
+            {pickerTab === 'keys' && (
               <div className="overflow-x-auto">
-                <div className="space-y-1 w-fit">
+                <div className="mx-auto w-fit space-y-1">
                   {getKeyboardLayout(!!locale, osChoice).map((row, idx) => renderKeyboardRow(row, idx))}
                 </div>
               </div>
-            </div>
+            )}
 
-            {/* Navigation & Numpad - Numpad wraps below nav */}
-            <div>
-              <h4 className="text-sm font-semibold mb-3 text-card-foreground">Navigation, Arrows & Numpad</h4>
-              <div className="flex flex-wrap gap-4 w-fit">
-                {/* Navigation Cluster */}
+            {pickerTab === 'shortcuts' && (
+              <div className="space-y-3">
+                <p className="text-sm text-muted-foreground">
+                  One key sends the whole shortcut. Showing the {osChoice === 'mac' ? 'Mac' : 'Windows'} versions;
+                  change System to see the others.
+                </p>
+                <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                  {getShortcutsFor(osChoice).map(shortcut => (
+                    <Button
+                      key={shortcut.fw}
+                      onClick={() => setSelectedTargetKey(shortcut.fw)}
+                      disabled={selectedKeyIndex === null}
+                      variant={selectedTargetKey === shortcut.fw ? 'default' : 'outline'}
+                      aria-pressed={selectedTargetKey === shortcut.fw}
+                      className={`justify-between ${currentMapping === shortcut.fw && selectedTargetKey !== shortcut.fw ? 'border-primary text-primary' : ''}`}
+                    >
+                      {shortcut.name}
+                      <span className="font-mono text-xs opacity-70">{shortcut.keys}</span>
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {pickerTab === 'navigation' && (
+              <div className="mx-auto flex w-fit flex-wrap items-start gap-8">
                 <div className="space-y-1">
                   {NAVIGATION_CLUSTER.map((row, idx) => renderKeyboardRow(row, `nav-${idx}`))}
                 </div>
-
-                {/* Numpad */}
-                <div>
-                  {renderNumpadGrid()}
-                </div>
+                <div>{renderNumpadGrid()}</div>
               </div>
-            </div>
+            )}
 
-            {/* Media and Special Keys - Keys wrap within rows, don't shrink */}
-            <div>
-              <h4 className="text-sm font-semibold mb-3 text-card-foreground">Media & Special Functions</h4>
-              <div className="space-y-1">
+            {pickerTab === 'media' && (
+              <div className="space-y-3">
                 {ADDITIONAL_KEYS_LAYOUT.map((row, idx) => renderKeyboardRow(row, `special-${idx}`, true))}
               </div>
-            </div>
-        </div>
-        </CardContent>
-      </Card>
+            )}
+          </div>
+        </section>
       )}
 
       {remapWarning && (

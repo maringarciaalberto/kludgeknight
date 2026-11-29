@@ -1,12 +1,14 @@
 /** Explains how lighting set from the app and from the keyboard interact. */
 export function LightingHelp({ pid }: { pid: string }) {
   return (
-    <section
-      aria-labelledby="lighting-help-title"
-      className="w-full rounded-lg border border-border bg-muted/40 p-4 text-sm text-card-foreground"
-    >
-      <h3 id="lighting-help-title" className="font-semibold mb-2">How lighting works</h3>
-      <ul className="list-disc pl-5 space-y-1">
+    <details className="rounded-lg border border-border bg-muted/40 px-4 py-3 text-sm text-card-foreground">
+      <summary className="cursor-pointer font-semibold">
+        How lighting works
+        <span className="ml-2 font-normal text-muted-foreground">
+          what Apply does, changing modes from the keyboard and what is not saved
+        </span>
+      </summary>
+      <ul className="mt-3 max-w-prose list-disc space-y-1 pl-5">
         <li>
           Opening this tab and changing the controls sends nothing. <strong>Apply to keyboard</strong> sends
           everything selected: mode, speed, brightness, color and sleep timer.
@@ -27,7 +29,7 @@ export function LightingHelp({ pid }: { pid: string }) {
       {pid.toLowerCase() === '0049' && (
         <div className="mt-3">
           <h4 className="font-semibold mb-1">On this model (RK837)</h4>
-          <ul className="list-disc pl-5 space-y-1">
+          <ul className="max-w-prose list-disc pl-5 space-y-1">
             <li>
               From the keyboard, according to its manual: <strong>Fn + \ |</strong> changes the mode (the Ç key
               in a Spanish layout), <strong>Fn + ↑ / ↓</strong> the brightness,{' '}
@@ -44,6 +46,6 @@ export function LightingHelp({ pid }: { pid: string }) {
           </ul>
         </div>
       )}
-    </section>
+    </details>
   );
 }

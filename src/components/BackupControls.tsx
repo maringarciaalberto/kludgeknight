@@ -166,7 +166,6 @@ export function BackupControls({ device }: { device: KeyboardDevice }) {
         Export backup
       </Button>
       <Button onClick={() => inputRef.current?.click()} disabled={isLoading} variant="outline" size="sm">
-        {isDemo && <span className="text-primary mr-1">[DEMO]</span>}
         Import backup…
       </Button>
       <input
