@@ -2,7 +2,6 @@ import { useSelectedDevice, useDevices } from '../hooks/useDevices';
 import { DeviceEditor } from './DeviceEditor';
 import { HomePage } from './HomePage';
 import { ThemeToggle } from './ThemeToggle';
-import { ThemeSelector } from './ThemeSelector';
 import { DeviceProvider } from '../context/DeviceContext';
 import { ToastProvider } from '../context/ToastContext';
 import type { ImageManifest } from '../utils/buildImageManifest';
@@ -25,11 +24,7 @@ function AppContent({ initialKeyboards, imageManifest }: AppProps = {}) {
             {/* Title */}
             <h1 className="text-xl font-bold text-foreground">Kludge Knight</h1>
 
-            {/* Theme controls */}
-            <div className="flex items-center gap-3">
-              <ThemeSelector />
-              <ThemeToggle />
-            </div>
+            <ThemeToggle />
           </div>
         </div>
       </header>
@@ -50,8 +45,7 @@ function AppContent({ initialKeyboards, imageManifest }: AppProps = {}) {
       <footer className="bg-card border-t border-border mt-12">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <p className="text-center text-sm text-muted-foreground">
-            Unofficial browser-based Royal Kludge software. Themes by{' '}
-            <a href="https://tweakcn.com/" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">tweakcn</a>.
+            Unofficial browser-based Royal Kludge software
           </p>
           <p className="text-center text-xs text-muted-foreground mt-2">
             <a
